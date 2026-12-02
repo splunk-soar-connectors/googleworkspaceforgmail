@@ -60,7 +60,13 @@ def runtime(monkeypatch, mocker):
         side_effect=lambda client, findings, *args: [[] for _ in findings],
     )
     context = SimpleNamespace(
-        asset=asset, sent=[], failed=None, rows={}, pages={}, mime="valid"
+        asset=asset,
+        sent=[],
+        creation_keys=[],
+        failed=None,
+        rows={},
+        pages={},
+        mime="valid",
     )
     for number in range(1, 7):
         identifier = f"mail-{number}"
@@ -76,6 +82,7 @@ def runtime(monkeypatch, mocker):
         payload = json.loads(request.content)
         identifier = re.search(r"mail-\d+$", payload["rule_title"]).group()
         context.sent.append(identifier)
+        context.creation_keys.append((identifier, payload["source_event_guid"]))
         if identifier == context.failed:
             return httpx2.Response(429)
         return httpx2.Response(201, json={"_time": "now", "finding_id": identifier})
@@ -83,6 +90,19 @@ def runtime(monkeypatch, mocker):
     mocker.patch.object(httpx2.Client, "send", autospec=True, side_effect=create)
     mock_mailbox(context, mocker)
     return context
+
+
+def test_same_message_reuses_es_guid_when_read_again(runtime):
+    state = runtime.asset.ingest_state
+    checkpoint = state.get_all()
+    assert module.on_es_poll(OnESPollParams(container_count=1))
+
+    # Simulate the original checkpoint being retained after an interrupted run.
+    state.put_all(checkpoint)
+    assert module.on_es_poll(OnESPollParams(container_count=1))
+
+    first, second = runtime.creation_keys
+    assert first == second
 
 
 @pytest.mark.parametrize("manner", ["oldest first", "latest first"])

@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from dataclasses import dataclass, asdict
+import json
 import re
 import base64
 from email.utils import parseaddr, parsedate_to_datetime
@@ -1009,6 +1010,9 @@ def on_es_poll(
         )
         if finding is not None:
             findings_count += 1
+            finding.source_record_id = json.dumps(
+                [asset.login_email.lower(), email_obj.message_id]
+            )
             yield finding
 
     if not ingest_state.get("es_pending_message_ids"):
