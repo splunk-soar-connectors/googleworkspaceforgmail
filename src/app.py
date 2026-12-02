@@ -20,7 +20,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from collections.abc import Generator, Iterator
 from urllib.parse import urlparse
-from pydantic import ValidationError
+from pydantic import ValidationError, field_validator
 from logging import DEBUG, Filter, LogRecord, getLogger as get_standard_logger
 
 from soar_sdk.exceptions import PollingError
@@ -321,6 +321,15 @@ class Asset(BaseAsset):
         default=True,
         category=FieldCategory.INGEST,
     )
+
+    @field_validator("first_run_max_emails", "max_containers")
+    @classmethod
+    def validate_email_limit(cls, limit: int) -> int:
+        # Limits become message slice bounds, where zero or negative values
+        # select most or all of the label instead of none.
+        if limit < 1:
+            raise ValueError("Maximum emails for polling must be a positive integer")
+        return limit
 
     def _extract_iocs(
         self, parsed: RFC5322EmailData, force_extract_iocs: bool
