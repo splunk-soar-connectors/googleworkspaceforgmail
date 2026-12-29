@@ -23,8 +23,8 @@ from soar_sdk.extras.email import extract_email_data
 from soar_sdk.params import OnPollParams
 from soar_sdk.views.template_renderer import JinjaTemplateRenderer
 
-from src.app import Asset, on_poll
 from src.actions.get_email import GetEmailParams, get_email
+from src.app import Asset, on_poll
 
 
 def _gmail_service(page_responses):

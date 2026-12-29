@@ -16,10 +16,10 @@
 from soar_sdk.abstract import SOARClient
 from soar_sdk.action_results import ActionOutput, OutputField
 from soar_sdk.exceptions import ActionFailure
-from soar_sdk.params import Param, Params
 from soar_sdk.logging import getLogger
+from soar_sdk.params import Param, Params
 
-from google_service import GoogleServiceBuilder, GMAIL_READ_SCOPE
+from google_service import GMAIL_READ_SCOPE, GoogleServiceBuilder
 
 logger = getLogger()
 

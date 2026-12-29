@@ -14,23 +14,23 @@
 """Send email action for Gmail connector."""
 
 import base64
+import json
+from email import encoders
+from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from email.mime.base import MIMEBase
-from email import encoders
-import json
 
 from soar_sdk.abstract import SOARClient
 from soar_sdk.action_results import ActionOutput, OutputField
 from soar_sdk.exceptions import ActionFailure
-from soar_sdk.params import Param, Params
 from soar_sdk.logging import getLogger
+from soar_sdk.params import Param, Params
 
 from google_service import (
-    GoogleServiceBuilder,
+    ADMIN_DIRECTORY_ALIAS_SCOPE,
     GMAIL_SEND_SCOPE,
     GMAIL_SETTINGS_SCOPE,
-    ADMIN_DIRECTORY_ALIAS_SCOPE,
+    GoogleServiceBuilder,
 )
 
 logger = getLogger()

@@ -2,10 +2,10 @@
 """Check setup diagnostics never expose upstream response contents."""
 
 from types import SimpleNamespace
+
 import pytest
 from google.auth.exceptions import RefreshError
-from soar_sdk.exceptions import ActionFailure
-from soar_sdk.exceptions import PollingError
+from soar_sdk.exceptions import ActionFailure, PollingError
 from soar_sdk.polling import diagnose_es_poll
 
 from src.poll_errors import _setup_reason

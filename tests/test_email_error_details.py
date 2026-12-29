@@ -4,16 +4,14 @@
 import binascii
 import importlib
 import logging
-
-import httpx2
 from types import SimpleNamespace
 
+import httpx2
 import pytest
 from pydantic import ValidationError
 from pydantic_core import PydanticCustomError
 from soar_sdk.extras.email import email_data, utils
 from soar_sdk.models.finding import Finding
-
 
 module = importlib.import_module("src.app")
 PRIVATE = "Authorization: Bearer private-token https://host/?signature=private-signature email-body"

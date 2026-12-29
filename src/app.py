@@ -11,57 +11,54 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from dataclasses import dataclass, asdict
+import base64
 import json
 import re
-import base64
-from email.utils import parseaddr, parsedate_to_datetime
-from datetime import UTC, datetime
-from enum import StrEnum
 from collections.abc import Generator, Iterator
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from email.mime.text import MIMEText
+from email.utils import parseaddr, parsedate_to_datetime
+from enum import StrEnum
+from logging import DEBUG, Filter, LogRecord
+from logging import getLogger as get_standard_logger
 from urllib.parse import urlparse
-from pydantic import ValidationError
-from logging import DEBUG, Filter, LogRecord, getLogger as get_standard_logger
 
-from soar_sdk.exceptions import PollingError
-from soar_sdk.polling import diagnose_es_poll
+from pydantic import ValidationError
 from soar_sdk.abstract import SOARClient
 from soar_sdk.app import App
-from soar_sdk.models import Finding
-from soar_sdk.params import OnESPollParams, OnPollParams
-from soar_sdk.asset import BaseAsset, AssetField, FieldCategory
-from soar_sdk.logging import getLogger
-from soar_sdk.models.container import Container
-from soar_sdk.models.artifact import Artifact
-from soar_sdk.exceptions import ActionFailure
+from soar_sdk.asset import AssetField, BaseAsset, FieldCategory
+from soar_sdk.exceptions import ActionFailure, PollingError
+from soar_sdk.extras.email import RFC5322EmailData, extract_email_data
 from soar_sdk.extras.email.utils import is_ip
-
+from soar_sdk.logging import getLogger
+from soar_sdk.models import Finding
+from soar_sdk.models.artifact import Artifact
+from soar_sdk.models.container import Container
 from soar_sdk.models.finding import (
     FindingAttachment,
     FindingEmail,
     FindingEmailAttachment,
     FindingEmailReporter,
 )
-
-from email.mime.text import MIMEText
+from soar_sdk.params import OnESPollParams, OnPollParams
+from soar_sdk.polling import diagnose_es_poll
 
 from google_service import (
-    GoogleServiceBuilder,
+    ADMIN_DIRECTORY_SCOPE,
     GMAIL_READ_SCOPE,
     GMAIL_SEND_SCOPE,
-    ADMIN_DIRECTORY_SCOPE,
+    GoogleServiceBuilder,
 )
-from soar_sdk.extras.email import extract_email_data, RFC5322EmailData
 
-from .actions.get_user import render_get_user_view
-from .actions.get_users import render_list_users_view
-from .actions.get_email import render_get_email_view
-from .actions.run_query import RunQuerySummary
 from .actions.add_label import AddLabelSummary
 from .actions.delete_email import DeleteEmailSummary
+from .actions.get_email import render_get_email_view
+from .actions.get_user import render_get_user_view
+from .actions.get_users import render_list_users_view
+from .actions.run_query import RunQuerySummary
 from .actions.trash_email import TrashEmailSummary
 from .actions.untrash_email import UntrashEmailSummary
-
 from .poll_errors import _setup_reason
 
 logger = getLogger()
@@ -1064,7 +1061,6 @@ app.register_action(
 )
 
 from .actions import make_request  # noqa: F401
-
 
 if __name__ == "__main__":
     app.cli()

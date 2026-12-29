@@ -13,14 +13,14 @@
 # limitations under the License.
 """Delete emails action for Gmail connector."""
 
+from googleapiclient.errors import HttpError
 from soar_sdk.abstract import SOARClient
 from soar_sdk.action_results import ActionOutput, OutputField
 from soar_sdk.exceptions import ActionFailure
-from soar_sdk.params import Param, Params
 from soar_sdk.logging import getLogger
-from googleapiclient.errors import HttpError
+from soar_sdk.params import Param, Params
 
-from google_service import GoogleServiceBuilder, GMAIL_SEND_SCOPE
+from google_service import GMAIL_SEND_SCOPE, GoogleServiceBuilder
 
 logger = getLogger()
 
