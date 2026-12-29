@@ -73,12 +73,8 @@ def add_label(params: AddLabelParams, soar: SOARClient, asset) -> AddLabelSummar
         delegated_user=params.email,
     )
 
-    email_ids = [
-        message_id.strip() for message_id in params.id.split(",") if message_id.strip()
-    ]
-    label_ids = [
-        label_id.strip() for label_id in params.label_ids.split(",") if label_id.strip()
-    ]
+    email_ids = [message_id.strip() for message_id in params.id.split(",") if message_id.strip()]
+    label_ids = [label_id.strip() for label_id in params.label_ids.split(",") if label_id.strip()]
 
     if not email_ids:
         raise ActionFailure("No valid email IDs provided")

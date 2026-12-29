@@ -84,9 +84,7 @@ def test_poll_enforces_page_safety_limit():
 
 @pytest.mark.parametrize("ingest_manner", ["latest first", "oldest first"])
 @pytest.mark.parametrize("raw_fields", [{}, {"raw": ""}], ids=["missing", "empty"])
-def test_poll_unexpected_missing_raw_warns_and_continues(
-    ingest_manner: str, raw_fields: dict
-):
+def test_poll_unexpected_missing_raw_warns_and_continues(ingest_manner: str, raw_fields: dict):
     # Synthetic API-contract violation: Gmail documents raw content for format=raw.
     state = {"last_email_epoch": 100}
     service = _gmail_service(
@@ -118,9 +116,7 @@ def test_poll_unexpected_missing_raw_warns_and_continues(
 
     with (
         patch("src.app.GoogleServiceBuilder") as builder,
-        patch.object(
-            Asset, "ingest_state", new_callable=PropertyMock, return_value=state
-        ),
+        patch.object(Asset, "ingest_state", new_callable=PropertyMock, return_value=state),
         patch("src.app.logger.warning") as warning,
     ):
         builder.return_value.build_service.return_value = service

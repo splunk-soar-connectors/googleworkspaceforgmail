@@ -45,15 +45,11 @@ class UntrashEmailParams(Params):
 class UntrashEmailSummary(ActionOutput):
     """Summary of untrash results."""
 
-    untrashed_emails: list[str] = OutputField(
-        example_values=["email_id_1", "email_id_2"]
-    )
+    untrashed_emails: list[str] = OutputField(example_values=["email_id_1", "email_id_2"])
     ignored_ids: list[str] = OutputField(example_values=["invalid_id"])
 
 
-def untrash_email(
-    params: UntrashEmailParams, soar: SOARClient, asset
-) -> UntrashEmailSummary:
+def untrash_email(params: UntrashEmailParams, soar: SOARClient, asset) -> UntrashEmailSummary:
     """
     Restore emails from trash in a user's mailbox (idempotent).
 
@@ -70,9 +66,7 @@ def untrash_email(
         delegated_user=params.email,
     )
 
-    email_ids = [
-        message_id.strip() for message_id in params.id.split(",") if message_id.strip()
-    ]
+    email_ids = [message_id.strip() for message_id in params.id.split(",") if message_id.strip()]
 
     if not email_ids:
         raise ActionFailure("No valid email IDs provided")
@@ -84,18 +78,12 @@ def untrash_email(
 
     for email_id in email_ids:
         try:
-            service.users().messages().untrash(
-                userId=params.email, id=email_id
-            ).execute()
+            service.users().messages().untrash(userId=params.email, id=email_id).execute()
             untrashed_ids.append(email_id)
             logger.progress(f"Untrashed email {email_id}")
         except Exception as e:
             error_str = str(e).lower()
-            if (
-                "404" in error_str
-                or "not found" in error_str
-                or "invalid id value" in error_str
-            ):
+            if "404" in error_str or "not found" in error_str or "invalid id value" in error_str:
                 logger.progress(f"Email {email_id} not found or invalid ID (ignored)")
                 ignored_ids.append(email_id)
             else:

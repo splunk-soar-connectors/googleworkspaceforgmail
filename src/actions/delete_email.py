@@ -50,9 +50,7 @@ class DeleteEmailSummary(ActionOutput):
     ignored_ids: list[str] = OutputField(example_values=["invalid_id"])
 
 
-def delete_email(
-    params: DeleteEmailParams, soar: SOARClient, asset
-) -> DeleteEmailSummary:
+def delete_email(params: DeleteEmailParams, soar: SOARClient, asset) -> DeleteEmailSummary:
     """
     Delete emails from a user's mailbox (idempotent).
 
@@ -70,9 +68,7 @@ def delete_email(
     )
 
     # Parse email IDs
-    email_ids = [
-        message_id.strip() for message_id in params.id.split(",") if message_id.strip()
-    ]
+    email_ids = [message_id.strip() for message_id in params.id.split(",") if message_id.strip()]
 
     if not email_ids:
         raise ActionFailure("No valid email IDs provided")
@@ -85,9 +81,7 @@ def delete_email(
     # Delete each message, treating 404s as already deleted
     for email_id in email_ids:
         try:
-            service.users().messages().delete(
-                userId=params.email, id=email_id
-            ).execute()
+            service.users().messages().delete(userId=params.email, id=email_id).execute()
             deleted_ids.append(email_id)
             logger.progress(f"Deleted email {email_id}")
         except HttpError as e:

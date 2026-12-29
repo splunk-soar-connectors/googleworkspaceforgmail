@@ -66,9 +66,7 @@ def trash_email(params: TrashEmailParams, soar: SOARClient, asset) -> TrashEmail
         delegated_user=params.email,
     )
 
-    email_ids = [
-        message_id.strip() for message_id in params.id.split(",") if message_id.strip()
-    ]
+    email_ids = [message_id.strip() for message_id in params.id.split(",") if message_id.strip()]
 
     if not email_ids:
         raise ActionFailure("No valid email IDs provided")
@@ -85,19 +83,13 @@ def trash_email(params: TrashEmailParams, soar: SOARClient, asset) -> TrashEmail
             logger.progress(f"Trashed email {email_id}")
         except Exception as e:
             error_str = str(e).lower()
-            if (
-                "404" in error_str
-                or "not found" in error_str
-                or "invalid id value" in error_str
-            ):
+            if "404" in error_str or "not found" in error_str or "invalid id value" in error_str:
                 logger.progress(f"Email {email_id} not found or invalid ID (ignored)")
                 ignored_ids.append(email_id)
             else:
                 raise ActionFailure(f"Failed to trash email {email_id}: {e}") from e
 
-    logger.progress(
-        f"Successfully trashed {len(trashed_ids)} emails, {len(ignored_ids)} ignored"
-    )
+    logger.progress(f"Successfully trashed {len(trashed_ids)} emails, {len(ignored_ids)} ignored")
 
     summary = TrashEmailSummary(
         trashed_emails=trashed_ids,

@@ -33,13 +33,9 @@ def runtime(monkeypatch, mocker):
     mocker.patch("soar_sdk.decorators._es_poll.sleep")
     asset = make_asset()
     saved = {}
-    mocker.patch.object(
-        app.actions_manager, "load_state", side_effect=lambda: dict(saved)
-    )
+    mocker.patch.object(app.actions_manager, "load_state", side_effect=lambda: dict(saved))
     mocker.patch.object(app.actions_manager, "save_state", side_effect=saved.update)
-    asset._ingest_state = AssetState(
-        app.actions_manager, "ingest", "1", encrypted=False
-    )
+    asset._ingest_state = AssetState(app.actions_manager, "ingest", "1", encrypted=False)
     monkeypatch.setattr(app, "_asset", asset, raising=False)
     monkeypatch.setattr(app, "_es_ingest_config", {"es_security_domain": "threat"})
     monkeypatch.setattr(app.soar_client, "MAX_BULK_FINDINGS", 2)
@@ -49,12 +45,8 @@ def runtime(monkeypatch, mocker):
         SimpleNamespace(get_es_context=lambda: ("https://es.example", "test-token")),
     )
     mocker.patch.object(app.actions_manager, "add_result")
-    mocker.patch.object(
-        app.soar_client, "get", side_effect=AssertionError("SOAR REST called")
-    )
-    mocker.patch.object(
-        app.soar_client, "post", side_effect=AssertionError("SOAR REST called")
-    )
+    mocker.patch.object(app.soar_client, "get", side_effect=AssertionError("SOAR REST called"))
+    mocker.patch.object(app.soar_client, "post", side_effect=AssertionError("SOAR REST called"))
     mocker.patch(
         "soar_sdk.decorators._es_poll._upload_poll_attachments",
         side_effect=lambda client, findings, *args: [[] for _ in findings],
@@ -132,8 +124,7 @@ def test_equal_timestamps_retain_previously_checkpointed_ids(runtime):
     context.asset.ingest_manner = "oldest first"
     timestamp = context.rows["mail-1"]["receivedDateTime"]
     context.rows = {
-        key: {**value, "receivedDateTime": timestamp}
-        for key, value in context.rows.items()
+        key: {**value, "receivedDateTime": timestamp} for key, value in context.rows.items()
     }
     expected = expected_order(context)
     context.failed = expected[2]
@@ -176,11 +167,7 @@ def mock_mailbox(context, mocker):
         ids = [
             key
             for key in expected_order(context)
-            if int(
-                datetime.fromisoformat(
-                    context.rows[key]["receivedDateTime"]
-                ).timestamp()
-            )
+            if int(datetime.fromisoformat(context.rows[key]["receivedDateTime"]).timestamp())
             > after
         ]
         start = int(kwargs.get("pageToken", "0"))
@@ -220,9 +207,7 @@ def test_latest_first_pending_window_survives_new_mail_arrival(runtime):
     context.rows["mail-7"] = {
         "id": "mail-7",
         "subject": "mail-7",
-        "receivedDateTime": (
-            datetime(2026, 11, 13, tzinfo=UTC) + timedelta(minutes=7)
-        ).isoformat(),
+        "receivedDateTime": (datetime(2026, 11, 13, tzinfo=UTC) + timedelta(minutes=7)).isoformat(),
     }
     context.failed = None
     context.sent.clear()
@@ -319,9 +304,7 @@ def test_individual_message_failure_advances_persisted_checkpoint(
             return SimpleNamespace(execute=lambda: response)
 
         get.side_effect = fetch
-    expected = [
-        identifier for identifier in expected_order(context) if identifier != bad_id
-    ]
+    expected = [identifier for identifier in expected_order(context) if identifier != bad_id]
     assert module.on_es_poll(OnESPollParams())
     assert sorted(context.sent) == sorted(expected)
     logs = capsys.readouterr().out

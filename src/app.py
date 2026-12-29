@@ -95,8 +95,7 @@ class _EmailParserLogFilter(Filter):
                 method, status = args[0], args[3]
                 if (
                     isinstance(method, str)
-                    and method
-                    in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
+                    and method in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
                     and type(status) is int
                     and 100 <= status <= 599
                 ):
@@ -149,9 +148,7 @@ def _email_failure_reason(error: Exception) -> str:
         }.get(status, "service_unavailable" if status >= 500 else "http_error")
         return f"HTTP {status} {reason} ({kind})"
     if isinstance(error, ValidationError):
-        issue = error.errors(
-            include_input=False, include_context=False, include_url=False
-        )[0]
+        issue = error.errors(include_input=False, include_context=False, include_url=False)[0]
         field = next(iter(issue["loc"]), "payload")
         if field not in {
             "rule_title",
@@ -270,9 +267,7 @@ class Asset(BaseAsset):
     forwarding_address: str = AssetField(
         required=False, description="Address to forward polled emails to"
     )
-    auto_reply: str = AssetField(
-        required=False, description="Auto reply to emails with a set body"
-    )
+    auto_reply: str = AssetField(required=False, description="Auto reply to emails with a set body")
     extract_attachments: bool = AssetField(
         required=False,
         description="Extract Attachments",
@@ -373,18 +368,14 @@ class Asset(BaseAsset):
         reply["From"] = self.login_email
         reply["To"] = message.headers.from_address
         subject = message.headers.subject or ""
-        reply["Subject"] = (
-            subject if subject.lower().startswith("re:") else f"Re: {subject}"
-        )
+        reply["Subject"] = subject if subject.lower().startswith("re:") else f"Re: {subject}"
         if message.headers.message_id:
             reply["In-Reply-To"] = message.headers.message_id
             reply["References"] = message.headers.message_id
 
         raw = base64.urlsafe_b64encode(reply.as_bytes()).decode()
         service = self._build_gmail_send_service()
-        service.users().messages().send(
-            userId=self.login_email, body={"raw": raw}
-        ).execute()
+        service.users().messages().send(userId=self.login_email, body={"raw": raw}).execute()
 
     def _forward_email(self, message: RFC5322EmailData) -> None:
         original_body = message.body.plain_text or message.body.html or ""
@@ -401,15 +392,11 @@ class Asset(BaseAsset):
         fwd = MIMEText(forward_body, "plain")
         fwd["From"] = self.login_email
         fwd["To"] = self.forwarding_address
-        fwd["Subject"] = (
-            subject if subject.lower().startswith("fwd:") else f"Fwd: {subject}"
-        )
+        fwd["Subject"] = subject if subject.lower().startswith("fwd:") else f"Fwd: {subject}"
 
         raw = base64.urlsafe_b64encode(fwd.as_bytes()).decode()
         service = self._build_gmail_send_service()
-        service.users().messages().send(
-            userId=self.login_email, body={"raw": raw}
-        ).execute()
+        service.users().messages().send(userId=self.login_email, body={"raw": raw}).execute()
 
     def fetch_and_parse_emails(
         self,
@@ -435,9 +422,7 @@ class Asset(BaseAsset):
         label_cache = state.setdefault("label_cache", {})
         processed_message_ids = state.get("processed_message_ids", [])
         skipped_ids = (
-            set(state.get("es_skipped_message_ids", []))
-            if checkpoint_per_email
-            else set()
+            set(state.get("es_skipped_message_ids", [])) if checkpoint_per_email else set()
         )
 
         # Get Gmail client
@@ -467,25 +452,19 @@ class Asset(BaseAsset):
         query = " ".join(query_parts)
         logger.progress(f"Searching for emails with query: {query}...")
 
-        pending_ids = (
-            state.get("es_pending_message_ids", []) if checkpoint_per_email else []
-        )
+        pending_ids = state.get("es_pending_message_ids", []) if checkpoint_per_email else []
         messages = [{"id": message_id} for message_id in pending_ids]
         kwargs = {"userId": self.login_email, "q": query, "labelIds": [label_id]}
         page_token = None
         ingest_manner = IngestManner(self.ingest_manner)
-        if ingest_manner == IngestManner.LATEST_FIRST and (
-            page_token := state.get("page_token")
-        ):
+        if ingest_manner == IngestManner.LATEST_FIRST and (page_token := state.get("page_token")):
             kwargs["pageToken"] = page_token
         elif ingest_manner == IngestManner.OLDEST_FIRST:
             state.pop("page_token", None)
             state.pop(LATEST_FIRST_HIGH_WATER_KEY, None)
         seen_page_tokens = {page_token} if page_token else set()
         pages_fetched = 0
-        continuation_token = (
-            state.get("es_pending_next_page_token") if pending_ids else None
-        )
+        continuation_token = state.get("es_pending_next_page_token") if pending_ids else None
 
         while not pending_ids:
             if ingest_manner == IngestManner.LATEST_FIRST:
@@ -504,33 +483,24 @@ class Asset(BaseAsset):
                 page_messages = [
                     item
                     for item in page_messages
-                    if item["id"] not in processed_message_ids
-                    and item["id"] not in skipped_ids
+                    if item["id"] not in processed_message_ids and item["id"] not in skipped_ids
                 ]
             if ingest_manner == IngestManner.LATEST_FIRST:
                 page_messages = page_messages[: max_emails - len(messages)]
             messages.extend(page_messages)
-            logger.progress(
-                f"Fetched {len(page_messages)} messages, total so far: {len(messages)}"
-            )
+            logger.progress(f"Fetched {len(page_messages)} messages, total so far: {len(messages)}")
 
             if not (next_page_token := search_response.get("nextPageToken")):
                 break
             if next_page_token in seen_page_tokens:
                 raise ActionFailure("Gmail polling returned a repeated page token")
             seen_page_tokens.add(next_page_token)
-            if (
-                ingest_manner == IngestManner.LATEST_FIRST
-                and len(messages) >= max_emails
-            ):
+            if ingest_manner == IngestManner.LATEST_FIRST and len(messages) >= max_emails:
                 continuation_token = next_page_token
                 break
             # Keep only a rolling window to avoid unbounded memory growth;
             # we'll take the tail (oldest = last returned) after pagination.
-            if (
-                ingest_manner == IngestManner.OLDEST_FIRST
-                and len(messages) > max_emails
-            ):
+            if ingest_manner == IngestManner.OLDEST_FIRST and len(messages) > max_emails:
                 messages = messages[-max_emails:]
             kwargs["pageToken"] = next_page_token
         logger.progress(f"Found {len(messages)} total messages")
@@ -587,8 +557,7 @@ class Asset(BaseAsset):
                 parsed = extract_email_data(
                     raw_email_bytes,
                     email_id=message_id,
-                    include_attachment_content=self.extract_attachments
-                    or force_extract_iocs,
+                    include_attachment_content=self.extract_attachments or force_extract_iocs,
                 )
                 stage = "extract_iocs"
                 extracted_ips, extracted_urls, extracted_domains, extracted_hashes = (
@@ -639,9 +608,7 @@ def _commit_poll_checkpoint(
 ) -> None:
     """Commit a checkpoint without stranding a latest-first continuation."""
     if ingest_manner == IngestManner.LATEST_FIRST:
-        high_water = max(
-            int(ingest_state.get(LATEST_FIRST_HIGH_WATER_KEY, 0)), max_email_epoch
-        )
+        high_water = max(int(ingest_state.get(LATEST_FIRST_HIGH_WATER_KEY, 0)), max_email_epoch)
         if ingest_state.get("page_token"):
             if high_water:
                 ingest_state[LATEST_FIRST_HIGH_WATER_KEY] = high_water
@@ -818,9 +785,7 @@ def on_poll(
         container_count += 1
 
     ingest_state["processed_message_ids"] = processed_message_ids
-    _commit_poll_checkpoint(
-        ingest_state, IngestManner(asset.ingest_manner), max_email_epoch
-    )
+    _commit_poll_checkpoint(ingest_state, IngestManner(asset.ingest_manner), max_email_epoch)
     logger.progress(f"Poll complete. Created {container_count} containers.")
 
 
@@ -898,11 +863,7 @@ def _build_es_finding(email_obj: ExtractedEmail) -> Finding:
     for idx, att in enumerate(parsed.attachments):
         finding_att = None
         if att.content is not None:
-            data = (
-                att.content
-                if isinstance(att.content, bytes)
-                else att.content.encode("utf-8")
-            )
+            data = att.content if isinstance(att.content, bytes) else att.content.encode("utf-8")
             finding_att = FindingAttachment(
                 file_name=att.filename,
                 data=data,
@@ -914,11 +875,7 @@ def _build_es_finding(email_obj: ExtractedEmail) -> Finding:
                 filesize=att.size,
             )
         )
-        if (
-            inner_result is not None
-            and idx == inner_att_index
-            and finding_att is not None
-        ):
+        if inner_result is not None and idx == inner_att_index and finding_att is not None:
             inner_att_finding = finding_att
         elif finding_att is not None:
             attachments.append(finding_att)
@@ -1010,9 +967,7 @@ def on_es_poll(
         )
         if finding is not None:
             findings_count += 1
-            finding.source_record_id = json.dumps(
-                [asset.login_email.lower(), email_obj.message_id]
-            )
+            finding.source_record_id = json.dumps([asset.login_email.lower(), email_obj.message_id])
             yield finding
 
     if not ingest_state.get("es_pending_message_ids"):
@@ -1051,9 +1006,7 @@ def test_connectivity(soar: SOARClient, asset: Asset) -> None:
 
     # Test by listing a single user to verify domain access
     try:
-        service.users().list(
-            domain=asset.login_email.split("@")[1], maxResults=1
-        ).execute()
+        service.users().list(domain=asset.login_email.split("@")[1], maxResults=1).execute()
         logger.progress("Test connectivity passed")
     except Exception as e:
         raise ActionFailure(f"Test connectivity failed: {e}") from e

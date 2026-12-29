@@ -198,9 +198,7 @@ def get_email(params: GetEmailParams, soar: SOARClient, asset) -> list[GetEmailO
                 if att.content is None:
                     continue
                 content = (
-                    att.content
-                    if isinstance(att.content, bytes)
-                    else att.content.encode("utf-8")
+                    att.content if isinstance(att.content, bytes) else att.content.encode("utf-8")
                 )
                 try:
                     vault_id = vault.create_attachment(
@@ -263,9 +261,7 @@ def get_email(params: GetEmailParams, soar: SOARClient, asset) -> list[GetEmailO
                                         f"Failed to extract nested attachment {inner_att.filename}: {e}"
                                     )
                         except Exception as e:
-                            logger.warning(
-                                f"Failed to parse nested email {att.filename}: {e}"
-                            )
+                            logger.warning(f"Failed to parse nested email {att.filename}: {e}")
     else:
         # For metadata/minimal, surface the headers Gmail returns directly
         headers_list = [
@@ -294,24 +290,18 @@ def get_email(params: GetEmailParams, soar: SOARClient, asset) -> list[GetEmailO
             except Exception as e:
                 logger.warning(f"Failed to download email to vault: {e}")
         else:
-            logger.warning(
-                "download_email requires format='raw'; skipping vault download"
-            )
+            logger.warning("download_email requires format='raw'; skipping vault download")
 
     logger.progress("Building output...")
     soar.set_message("Total messages returned: 1")
 
     return [
         GetEmailOutput(
-            subject=next(
-                (h.value for h in headers_list if h.name.lower() == "subject"), ""
-            ),
+            subject=next((h.value for h in headers_list if h.name.lower() == "subject"), ""),
             from_=next((h.value for h in headers_list if h.name.lower() == "from"), ""),
             to=next((h.value for h in headers_list if h.name.lower() == "to"), ""),
             date=next((h.value for h in headers_list if h.name.lower() == "date"), ""),
-            message_id=next(
-                (h.value for h in headers_list if h.name.lower() == "message-id"), ""
-            ),
+            message_id=next((h.value for h in headers_list if h.name.lower() == "message-id"), ""),
             id=message_id,
             thread_id=full_message.get("threadId", ""),
             history_id=full_message.get("historyId", ""),

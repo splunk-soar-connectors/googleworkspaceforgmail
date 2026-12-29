@@ -213,8 +213,7 @@ def run_query(params: RunQueryParams, soar: SOARClient, asset) -> list[RunQueryO
             )
 
             headers = {
-                h["name"]: h["value"]
-                for h in full_msg.get("payload", {}).get("headers", [])
+                h["name"]: h["value"] for h in full_msg.get("payload", {}).get("headers", [])
             }
 
             results.append(

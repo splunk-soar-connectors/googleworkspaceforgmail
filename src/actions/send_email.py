@@ -111,9 +111,7 @@ def _create_send_as_alias(
     alias_body = {"alias": alias_email}
 
     try:
-        admin_service.users().aliases().insert(
-            userKey=user_email, body=alias_body
-        ).execute()
+        admin_service.users().aliases().insert(userKey=user_email, body=alias_body).execute()
         logger.progress(f"Created alias {alias_email}")
     except Exception as e:
         error_str = str(e)
@@ -136,9 +134,7 @@ def _create_send_as_alias(
         send_as["displayName"] = alias_name
 
     try:
-        gmail_service.users().settings().sendAs().create(
-            userId="me", body=send_as
-        ).execute()
+        gmail_service.users().settings().sendAs().create(userId="me", body=send_as).execute()
         logger.progress(f"Successfully created send-as setting for {alias_email}")
     except Exception as e:
         error_str = str(e)
@@ -264,15 +260,12 @@ def send_email(params: SendEmailParams, soar: SOARClient, asset) -> SendEmailOut
                 part = MIMEBase("application", "octet-stream")
                 part.set_payload(attachment_content)
                 encoders.encode_base64(part)
-                part.add_header(
-                    "Content-Disposition", f"attachment; filename= {file_name}"
-                )
+                part.add_header("Content-Disposition", f"attachment; filename= {file_name}")
                 message.attach(part)
 
                 current_size += attachment_size
                 logger.progress(
-                    f"Added attachment {file_name} "
-                    f"(total size: {current_size / 1024 / 1024:.2f}MB)"
+                    f"Added attachment {file_name} (total size: {current_size / 1024 / 1024:.2f}MB)"
                 )
 
             except Exception as e:

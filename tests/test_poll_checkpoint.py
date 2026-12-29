@@ -68,9 +68,7 @@ def test_latest_first_checkpoint_waits_for_continuation_to_finish():
     with (
         patch("src.app.GoogleServiceBuilder") as builder,
         patch("src.app.extract_email_data", new=extractor),
-        patch.object(
-            Asset, "ingest_state", new_callable=PropertyMock, return_value=state
-        ),
+        patch.object(Asset, "ingest_state", new_callable=PropertyMock, return_value=state),
     ):
         builder.return_value.build_service.side_effect = [first_page, final_page]
 
@@ -90,9 +88,7 @@ def test_latest_first_checkpoint_waits_for_continuation_to_finish():
     assert state["last_email_epoch"] == 300
     assert "page_token" not in state
     assert "latest_first_high_water" not in state
-    second_list_call = (
-        final_page.users.return_value.messages.return_value.list.call_args
-    )
+    second_list_call = final_page.users.return_value.messages.return_value.list.call_args
     assert second_list_call.kwargs["pageToken"] == "next-page"
     assert second_list_call.kwargs["maxResults"] == 1
     assert extractor.call_count == 2

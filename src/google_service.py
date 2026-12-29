@@ -33,9 +33,7 @@ GMAIL_MODIFY_SCOPE = "https://www.googleapis.com/auth/gmail.modify"
 GMAIL_SEND_SCOPE = "https://mail.google.com/"
 GMAIL_SETTINGS_SCOPE = "https://www.googleapis.com/auth/gmail.settings.sharing"
 ADMIN_DIRECTORY_SCOPE = "https://www.googleapis.com/auth/admin.directory.user.readonly"
-ADMIN_DIRECTORY_ALIAS_SCOPE = (
-    "https://www.googleapis.com/auth/admin.directory.user.alias"
-)
+ADMIN_DIRECTORY_ALIAS_SCOPE = "https://www.googleapis.com/auth/admin.directory.user.alias"
 
 
 class GoogleServiceBuilder:
@@ -70,9 +68,7 @@ class GoogleServiceBuilder:
         if delegated_user:
             try:
                 credentials = credentials.with_subject(delegated_user)
-                logger.debug(
-                    f"Applied domain-wide delegation for user: {delegated_user}"
-                )
+                logger.debug(f"Applied domain-wide delegation for user: {delegated_user}")
             except Exception as e:
                 raise ActionFailure(
                     f"Failed to create delegated credentials for user {delegated_user}: {e}"
@@ -83,6 +79,4 @@ class GoogleServiceBuilder:
             logger.debug(f"Successfully built {api_name} {api_version} service")
             return service
         except Exception as e:
-            raise ActionFailure(
-                f"Failed to build {api_name} {api_version} service: {e}"
-            ) from e
+            raise ActionFailure(f"Failed to build {api_name} {api_version} service: {e}") from e

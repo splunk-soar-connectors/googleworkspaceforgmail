@@ -71,8 +71,7 @@ def test_validation_diagnostic_identifies_field_without_input():
     with pytest.raises(ValidationError) as caught:
         Finding(rule_title={"secret": PRIVATE})
     assert (
-        module._email_failure_reason(caught.value)
-        == "validation field=rule_title rule=string_type"
+        module._email_failure_reason(caught.value) == "validation field=rule_title rule=string_type"
     )
 
 
@@ -87,10 +86,7 @@ def test_validation_diagnostic_drops_arbitrary_field_names_and_custom_codes():
             }
         ],
     )
-    assert (
-        module._email_failure_reason(error)
-        == "validation field=payload rule=invalid_value"
-    )
+    assert module._email_failure_reason(error) == "validation field=payload rule=invalid_value"
 
 
 def test_unstructured_exception_text_is_not_used_as_a_reason():
@@ -131,17 +127,10 @@ def test_real_sdk_parser_failure_logs_do_not_echo_input(mocker, capsys, failure)
 
     if failure == "header":
         mocker.patch.object(utils, "decode_header", side_effect=ValueError(PRIVATE))
-        assert (
-            utils.decode_uni_string("=?UTF-8?Q?" + PRIVATE + "?=", "fallback")
-            == "fallback"
-        )
+        assert utils.decode_uni_string("=?UTF-8?Q?" + PRIVATE + "?=", "fallback") == "fallback"
     else:
-        mocker.patch.object(
-            email_data, "BeautifulSoup", side_effect=ValueError(PRIVATE)
-        )
-        email_data._extract_urls_from_content(
-            "<body>" + PRIVATE + "</body>", set(), True
-        )
+        mocker.patch.object(email_data, "BeautifulSoup", side_effect=ValueError(PRIVATE))
+        email_data._extract_urls_from_content("<body>" + PRIVATE + "</body>", set(), True)
     logs = capsys.readouterr().out
     assert "SDK email parser debug event" in logs
     assert "private-token" not in logs
@@ -186,9 +175,7 @@ def test_domain_extraction_debug_omits_full_url(capsys):
     ],
 )
 def test_filter_preserves_other_safe_events(path, level):
-    record = logging.LogRecord(
-        "soar_sdk", level, path, 1, "Safe status %s", (503,), None
-    )
+    record = logging.LogRecord("soar_sdk", level, path, 1, "Safe status %s", (503,), None)
     assert module._EmailParserLogFilter().filter(record)
     assert record.getMessage() == "Safe status 503"
 

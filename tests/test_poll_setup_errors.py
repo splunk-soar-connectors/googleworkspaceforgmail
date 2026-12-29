@@ -51,9 +51,7 @@ def test_only_known_statuses_are_reported(status, expected, source):
     ],
 )
 def test_ews_uses_only_fixed_protocol_codes(code, expected):
-    result = _setup_reason(
-        Exception(f"API failed. Status code: {code}. Message: {PRIVATE}")
-    )
+    result = _setup_reason(Exception(f"API failed. Status code: {code}. Message: {PRIVATE}"))
     assert result == ((expected, None) if expected else None)
 
 

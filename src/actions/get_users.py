@@ -83,9 +83,7 @@ class GetUsersSummary(ActionOutput):
     total_users_returned: int = OutputField()
 
 
-def list_users(
-    params: ListUsersParams, soar: SOARClient, asset
-) -> list[GetUsersOutput]:
+def list_users(params: ListUsersParams, soar: SOARClient, asset) -> list[GetUsersOutput]:
     """
     List users in the Google Workspace domain.
 
@@ -173,17 +171,13 @@ def list_users(
             GetUsersOutput(
                 agreed_to_terms=user.get("agreedToTerms", False),
                 archived=user.get("archived", False),
-                change_password_at_next_login=user.get(
-                    "changePasswordAtNextLogin", False
-                ),
+                change_password_at_next_login=user.get("changePasswordAtNextLogin", False),
                 creation_time=user.get("creationTime", ""),
                 customer_id=user.get("customerId", ""),
                 emails=emails,
                 etag=user.get("etag", ""),
                 id=user.get("id", ""),
-                include_in_global_address_list=user.get(
-                    "includeInGlobalAddressList", False
-                ),
+                include_in_global_address_list=user.get("includeInGlobalAddressList", False),
                 is_admin=user.get("isAdmin", False),
                 is_mailbox_setup=user.get("isMailboxSetup", False),
                 kind=user.get("kind", ""),
